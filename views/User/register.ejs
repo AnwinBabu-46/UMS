@@ -2,17 +2,28 @@
 
 <h1>User registration From</h1>
 
-<form action="" method="post" enctype="multipart/form-data">
+<form action="/register" method="post" enctype="multipart/form-data">
     <input type="text" name="name" placeholder="Name"><br>
-    <input type="email" name="Email" placeholder="Email"><br>
+    <input type="email" name="email" placeholder="Email"><br>
     <input type="text" name="mobile" placeholder="Enter your number" ><br>
     <input type="file" name="image" ><br>
     <input type="password" name="password"  placeholder="enter password"><br>
-    <input type="submit" value="re"><br>
+    <input type="submit" value="registration"><br>
 </form>
 
 
 
+
+<%
+
+ if(typeof message !== 'undefined'){
+    %>
+    <p style="color: green;"><%= message %> </p>
+
+    <%
+
+ }
+ %>
 
 
 <% include('../layouts/footer.ejs') %>
