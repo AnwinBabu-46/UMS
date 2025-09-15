@@ -1,6 +1,7 @@
 const User = require('../models/userModel');
 const bcrypt = require('bcrypt');
 const nodemailer = require('nodemailer');
+const { render } = require('../routers/userRoute');
 
 const securePassword = async (password) => {
    try {
@@ -98,9 +99,61 @@ const verifyMail = async (req, res) => {
       console.log(error.message);
    }
 }
+// login user methods started
+
+const loginLoad =async(req,res)=>{
+   try {
+      res.render('login')
+   } catch (error) 
+   {
+      console.log(error.message)
+      
+   }
+}
+//verfied login
+const verifyLogin = async (req,res)=>{
+   try {
+      const email=req.body.email;
+      const password=req.body.password;
+      const userData= await User.findOne({email:email});
+
+      if(userData){
+          const passWordsMatch =await bcrypt.compare(password,userData.password);
+
+          if (passWordsMatch) {
+            if (userData.is_varified === 0) {
+               res.render('login',{message:"please verify your mail."})
+            } else {
+               req.session.user_id= userData._id;
+               res.redirect('/home')
+            }
+          } else {
+            res.render('login',{message:"Email and password is incorrect"})
+          }
+      }else{
+         res.render('login',{message:"Email and password is incorrect"})
+      }
+      
+   } catch (error) {
+      console.log(error.message);
+      
+   }
+}
+
+const loadHome =async(req,res)=>{
+   try {
+      res.render('home')
+   } catch (error) {
+      console.log(error.message);
+   }
+}
 
 module.exports = {
    loadRegister,
    insertUser,
-   verifyMail
+   verifyMail,
+   loginLoad,
+   verifyLogin,
+   loadHome
 }
+
