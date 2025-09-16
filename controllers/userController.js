@@ -2,7 +2,8 @@ const User = require('../models/userModel');
 const bcrypt = require('bcrypt');
 const nodemailer = require('nodemailer');
 const { render } = require('../routers/userRoute');
-
+const randormstring = require("randomstring");
+const config=require("../config/config")
 const securePassword = async (password) => {
    try {
       const passwordHash = await bcrypt.hash(password, 10);
@@ -22,12 +23,12 @@ const sentVerfyMail = async (name, email, user_id) => {
          secure: false,
          requireTLS: true,
          auth: {
-            user: "bup397695@gmail.com",
-            pass: 'bbut ueeg myap ajoh'
+            user: config.emailuser,
+            pass: config.emailhostpassword
          }
       });
       const mailOptions = {
-         from: 'bup397695@gmail.com',
+         from:config.emailuser,
          to: email,
          subject: 'for verification mail',
          html: '<p>Hi ' +
@@ -37,8 +38,47 @@ const sentVerfyMail = async (name, email, user_id) => {
             '">verify</a> your mail</p>',
       }
 
-      // 🔎 Debug #2: log the ID being passed into the mail
+      //  Debug #2: log the ID being passed into the mail
       console.log("📩 Sending verification mail with ID:", user_id);
+
+      mailTransport.sendMail(mailOptions, function (error, info) {
+         if (error) {
+            console.log(error);
+         } else {
+            console.log("Email has be sent :- ", info.response);
+         }
+      })
+   } catch (error) {
+      console.log(error.message);
+   }
+}
+//for rest password sent mail
+const sentResendPasswordMail = async (name, email, token) => {
+
+   try {
+      const mailTransport = nodemailer.createTransport({
+         host: 'smtp.gmail.com',
+         port: 587,
+         secure: false,
+         requireTLS: true,
+         auth: {
+            user: config.emailuser,
+            pass: config.emailhostpassword
+         }
+      });
+      const mailOptions = {
+         from: config.emailuser,
+         to: email,
+         subject: 'for Rest the passsword',
+         html: '<p>Hi ' +
+            name +
+            ', please click here to <a href="http://localhost:3001/forget-password?token=' +
+            token+
+            '">Rest you password</a> cilck the link</p>',
+      }
+
+
+      console.log("📩 Sending verification mail with ID:");
 
       mailTransport.sendMail(mailOptions, function (error, info) {
          if (error) {
@@ -147,6 +187,85 @@ const loadHome =async(req,res)=>{
       console.log(error.message);
    }
 }
+//logout secction deleted 
+const logout= (req, res) => {
+  try {
+    // Destroy session
+    req.session.destroy((err) => {
+      if (err) {
+        console.log(err);
+      }
+      res.redirect('/login'); // redirect back to login page
+    });
+  } catch (error) {
+    console.log(error.message);
+  }
+};
+
+
+
+//forget password code start
+
+const forgetLoad= async(req,res)=>{
+   try {
+      res.render('forget')
+   } catch (error) {
+      console.log(error.message);
+   }
+}
+
+const forgetVerify= async(req,res)=>{
+   try {
+      const email =req.body.email;
+      const userData = await User.findOne({email:email});
+      if(userData){
+        
+         if(userData.is_varified===0){
+            res.render('forget',{message:"please verify you  mail"});
+         }else{
+             const randomstring = randormstring.generate();
+              const updateData=await User.updateOne({email:email},{$set:{token:randomstring}});
+              sentResendPasswordMail(userData.name,userData.email,randomstring);
+              res.render('forget',{message:"pease check the mail"});
+         }
+      }else{
+         res.render('forget',{message:"User email is  incorrect or email account is not register "})
+      }
+   } catch (error) {
+       console.log(error.message);
+   }
+}
+const forgerpasswordload= async(req,res)=>{
+   try {
+      const token=req.query.token;
+      const tokenData =await User.findOne({token:token})
+      if(tokenData){
+          res.render('forget-password',{user_id:tokenData._id})
+      }else{
+         res.render('404',{message:"Token is invalid"})
+      }
+   } catch (error) {
+       console.log(error.message);
+   }
+}
+
+const resetPassword = async(req,res)=>{
+   try {
+      const password=req.body.password;
+      const user_id=req.body.user_id;
+
+      const secure_password =await securePassword(password);
+       const updateData = await User.findByIdAndUpdate(
+      user_id,
+      { $set: { password: secure_password, token: "" } },
+      { new: true }
+    );
+
+      res.redirect("/")
+   } catch (error) {
+      console.log(error.message);
+   }
+}
 
 module.exports = {
    loadRegister,
@@ -154,6 +273,11 @@ module.exports = {
    verifyMail,
    loginLoad,
    verifyLogin,
-   loadHome
+   loadHome,
+   logout,
+   forgetLoad,
+   forgetVerify,
+   forgerpasswordload,
+   resetPassword
 }
 

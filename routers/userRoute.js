@@ -55,6 +55,17 @@ user_route.post('/login',userController.verifyLogin);
 
 user_route.get('/home',auth.isLogin ,userController.loadHome);
 
+user_route.get('/logout',userController.logout);
+
+user_route.get('/forget',auth.isLogout,userController.forgetLoad);
+
+user_route.post('/forget',userController.forgetVerify);
+
+user_route.get('/forget-password',userController.forgerpasswordload);
+
+user_route.post('/forget-password',userController.resetPassword)
+
+
 
 
 
