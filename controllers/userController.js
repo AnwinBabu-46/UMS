@@ -182,7 +182,9 @@ const verifyLogin = async (req,res)=>{
 
 const loadHome =async(req,res)=>{
    try {
-      res.render('home')
+     const userData= await User.findById({_id:req.session.user_id});
+      res.render('home',{user:userData});
+      
    } catch (error) {
       console.log(error.message);
    }
@@ -195,7 +197,7 @@ const logout= (req, res) => {
       if (err) {
         console.log(err);
       }
-      res.redirect('/login'); // redirect back to login page
+      res.redirect('/login');
     });
   } catch (error) {
     console.log(error.message);
@@ -267,17 +269,41 @@ const resetPassword = async(req,res)=>{
    }
 }
 
+const verificatonLoad = async (req,res)=>{
+   try {
+    res.render('verification')  
+   } catch (error) {
+      console.log(error.message);
+   }
+}
+const sentVerification =async (req,res)=>{
+   try {
+      const email= req.body.email;
+       const userData = await User.findOne({email:email});
+       if (userData) {
+         sentVerfyMail (userData.name,userData.email,userData._id.toString() );
+         res.render('verification',{message:"Reset verification mail sent your mail id ,plesae check email "})
+       } else {
+         res.render('verification',{message:"this mail not our data base"})
+       }
+   } catch (error) {
+      console.log(error.message);
+   }
+}
+
 module.exports = {
    loadRegister,
    insertUser,
    verifyMail,
    loginLoad,
-   verifyLogin,
+   verifyLogin, 
    loadHome,
    logout,
    forgetLoad,
    forgetVerify,
    forgerpasswordload,
-   resetPassword
+   resetPassword,
+   verificatonLoad,
+   sentVerification 
 }
 
