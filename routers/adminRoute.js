@@ -1,0 +1,27 @@
+const express =require ('express');
+const admin_route= express();
+
+const session =require ("express-session");
+const config =require("../config/config");
+admin_route.use(session({secret:config.sessionSecret}));
+
+const bodyPraser= require ("body-parser");
+admin_route.use(bodyPraser.json());
+admin_route.use(bodyPraser.urlencoded({extended:true}));
+
+
+//for view engine
+admin_route.set('view engine','ejs')
+admin_route.set("views", "./Views/admin");
+
+const auth =require('../middleware/adminAuth');
+
+const adminController =require("../controllers/adminController");
+
+admin_route.get('/',auth.isLogout,adminController.loadLogin);
+admin_route.post('/',adminController.verifyLogin);
+admin_route.get('/home',auth.isLogin,adminController.loadDashboard);
+admin_route.get('/logout',auth.isLogout,adminController.logout);
+
+module.exports=admin_route;
+
