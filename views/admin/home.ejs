@@ -1,6 +1,22 @@
 <% include ('../layouts/header.ejs') %>
-<h1>Admin home</h1>
+<h1>hi, <%=admin.name %> <br></h1><h3> welecom to admin home </h3>
+<br><br>
+ <a href="/admin/dashboard">Dashboard</a>
 
+<table width="50%">
+  <tr>
+    <td><img src="/userImages/<%= admin.image %>" width="100px" height="100px" alt="<%= admin.image %>"></td>
+  </tr>
+  <tr>
+    <td>Email</td>
+    <td><%= admin.email %></td>
+  </tr>
+  <tr>
+    <td>Mobile</td>
+    <td><%= admin.mobile %></td>
+  </tr>
+</table>
+<br>
 
 <a href="/admin/logout">Logout</a>
 

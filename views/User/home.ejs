@@ -4,7 +4,7 @@
 <h1>Home,<%= user.name  %></h1>
 <table>
     <tr width="50%">
-        <td> <img src="/userImages/<%= user.image  %>" height="15%" width="15%" alt="<%= user.image  %>"> </td>
+        <td> <img src="/userImages/<%= user.image  %>" width="100px" height="100px" alt="<%= user.image  %>"> </td>
     </tr>
     <tr>
         <td>Mobile</td>
@@ -23,7 +23,7 @@ is_varified == 1) {
     </tr>
 </table>
 
-
+<a href="/edit?id=<%= user._id %>">Edit</a><br>
 
 <a href="/logout">logout</a>
 <% include('../layouts/footer.ejs') %>

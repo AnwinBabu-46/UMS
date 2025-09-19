@@ -97,8 +97,8 @@ const verifyLogin=async (req,res)=>{
 }
 const loadDashboard =async(req,res)=>{
     try {
-        
-        res.render('home')
+       const userData = await User.findById({_id:req.session.user_id})
+        res.render('home',{admin:userData})
     } catch (error) {
         console.log(error.message);
     }
@@ -159,13 +159,29 @@ const forgetRestPasswordVerify= async(req,res)=>{
 
         const securePass=await securePassword(passsword);
         const updatedData= await User.findByIdAndUpdate({_id:userId},{$set:{password:securePass,token:''}});
-
+        
         res.redirect('/admin');
 
 
     } catch (error) {
          console.log(error.message);
     }
+}
+const adminDashboard= async (req,res)=>{
+  try {
+    const userData= await User.find({is_admin: 0 })
+    res.render('dashboard',{admin:userData})
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+//add new user
+const newUseLoad =async(req,res)=>{
+  try {
+    res.render('new-user');
+  } catch (error) {
+    console.log(error.message);
+  }
 }
 
 module.exports = {
@@ -176,5 +192,7 @@ module.exports = {
     forgetLoad,
     forgetVerify,
     forgetPasswordLoad,
-    forgetRestPasswordVerify
+    forgetRestPasswordVerify,
+    adminDashboard,
+    newUseLoad
 }

@@ -25,8 +25,9 @@ admin_route.get('/logout',auth.isLogout,adminController.logout);
 admin_route.get('/forget',auth.isLogout,adminController.forgetLoad);
 admin_route.post('/forget',adminController.forgetVerify);
 admin_route.get('/forget-password',adminController.forgetPasswordLoad);
-admin_route.post('/forget-password',adminController.forgetRestPasswordVerify)
-
+admin_route.post('/forget-password',adminController.forgetRestPasswordVerify);
+admin_route.get('/dashboard',auth.isLogin,adminController.adminDashboard);
+admin_route.get('/new-user',auth.isLogin,adminController.newUseLoad);
 
 module.exports=admin_route;
 
