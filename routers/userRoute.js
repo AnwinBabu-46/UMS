@@ -71,6 +71,11 @@ user_route.get('/verification',userController.verificatonLoad);
 
 user_route.post('/verification',userController.sentVerification);
 
+user_route.get('/edit',auth.isLogin,userController.editLoad);
+
+
+user_route.post('/edit',upload.single('image'),auth.isLogin,userController.updateProfile)
+
 
 
 

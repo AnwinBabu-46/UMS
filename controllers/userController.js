@@ -288,6 +288,59 @@ const sentVerification =async (req,res)=>{
       console.log(error.message);
    }
 }
+// user edit 
+const editLoad =async (req,res)=>{
+   try {
+        const id = req.query.id;
+    const userData = await User.findById({ _id: id });
+
+    if (userData) {
+      res.render("edit", { user: userData });
+    } else {
+      res.redirect("/home");
+    }
+   } catch (error) {
+     console.log(error.message); 
+   }
+}
+const updateProfile=async(req,res)=>{
+   try {
+      const email = req.body.email;
+    const name = req.body.name;
+    const mobile = req.body.mobile;
+    const id = req.body.user_id;
+
+      if(req.file){
+         const userData = await User.findByIdAndUpdate(
+        { _id: id },
+        {
+          $set: {
+            name: name,
+            email: email,
+            mobile: mobile,
+            image: req.file.filename,
+          },
+        }
+      );
+         
+
+      }else{
+       const userData = await User.findByIdAndUpdate(
+        { _id: id },
+        { $set: { 
+         name: name, 
+         email: email, 
+         mobile: mobile 
+      } }
+      );
+    }
+
+    res.redirect("/home");
+      
+   } catch (error) {
+     console.log(error.message);  
+   }
+}
 
 module.exports = {
    loadRegister,
@@ -302,6 +355,8 @@ module.exports = {
    forgerpasswordload,
    resetPassword,
    verificatonLoad,
-   sentVerification 
+   sentVerification,
+   editLoad,
+   updateProfile
 }
 
