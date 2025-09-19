@@ -57,6 +57,46 @@ const sentResendPasswordMail = async (name, email, token) => {
    }
 }
 
+//for sent mail
+const addNewUserMail = async (name,password, email, user_id) => {
+
+   try {
+      const mailTransport = nodemailer.createTransport({
+         host: 'smtp.gmail.com',
+         port: 587,
+         secure: false,
+         requireTLS: true,
+         auth: {
+            user: config.emailuser,
+            pass: config.emailhostpassword
+         }
+      });
+      const mailOptions = {
+         from:config.emailuser,
+         to: email,
+         subject: 'Admin Added Your and verify mail ',
+         html: '<p>Hi ' +
+            name +
+            ', please click here to <a href="http://localhost:3001/verify?id=' +
+            user_id.toString()+
+            '">verify</a> your mail</p>. <br> <b> Email:-</b>'+email+'<br><b>password:-</b>'+password+'<br><br> Thank You</b>',
+
+      }
+
+      //  Debug #2: log the ID being passed into the mail
+      console.log("📩 Sending verification mail with ID:", user_id);
+
+      mailTransport.sendMail(mailOptions, function (error, info) {
+         if (error) {
+            console.log(error);
+         } else {
+            console.log("Email has be sent :- ", info.response);
+         }
+      })
+   } catch (error) {
+      console.log(error.message);
+   }
+}
 
 const loadLogin =async (re,res) =>{
     try {
@@ -183,6 +223,34 @@ const newUseLoad =async(req,res)=>{
     console.log(error.message);
   }
 }
+const addNewUser=async(req,res)=>{
+  try {
+    const name =req.body.name;
+    const email =req.body.email;
+    const moblie =req.body.mobile;
+    const image =req.file.filename;
+    const password=randomstring.generate(8);
+    const sPassword=await securePassword(password)
+     const user =new User({
+      name:name,
+      email:email,
+      mobile:moblie,
+      image:image,
+      password:sPassword,
+      is_admin:0
+     })
+     const userData= await user.save();
+     if (userData) {
+      addNewUserMail(name,password,email,userData._id);
+    res.redirect("/admin/dashboard")
+
+     } else {
+       res.render('new-user',{message:"something went worng"});
+     }
+  } catch (error) {
+    console.log(error.message);
+  }
+}
 
 module.exports = {
     loadLogin,
@@ -194,5 +262,7 @@ module.exports = {
     forgetPasswordLoad,
     forgetRestPasswordVerify,
     adminDashboard,
-    newUseLoad
+    newUseLoad,
+    addNewUser,
+    addNewUserMail
 }

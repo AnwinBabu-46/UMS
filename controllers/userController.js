@@ -129,11 +129,9 @@ const insertUser = async (req, res) => {
 
 const verifyMail = async (req, res) => {
    try {
-      // 🔎 Debug #3: log query parameters
-      console.log("🔎 Verify route query:", req.query);
 
       const updateInfo = await User.updateOne({ _id: req.query.id }, { $set: { is_varified: 1 } });
-      console.log(updateInfo);
+      
       res.render("email-verfied")
    } catch (error) {
       console.log(error.message);
