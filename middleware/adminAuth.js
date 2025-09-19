@@ -1,24 +1,26 @@
-const isLogin =async(req,res,next)=>{
-    try {
-        if (req.session.user._id) {
-            
-        } else {
-            res.redirect('/admin');
-        }
-        next();
-        
-    } catch (error) {
-        console.log(error.message);
+const isLogin = async (req, res, next) => {
+  try {
+    if (req.session.user_id) {
+      
+      return next();
+    } else {
+      
+      return res.redirect('/login');
     }
+  } catch (error) {
+    console.log(error.message);
+  }
 }
 const isLogout =async(req,res,next)=>{
      try {
-        if (req.session.user._id) {
+        if (req.session.user && req.session.user._id) {
             
        
             res.redirect('/admin/home');
+        }else{
+            next();
         }
-        next();
+        
         
     } catch (error) {
         console.log(error.message);

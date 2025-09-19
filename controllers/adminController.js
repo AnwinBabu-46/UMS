@@ -1,5 +1,62 @@
 const User =require("../models/userModel");
 const bcrypt =require('bcrypt');
+const randomstring =require('randomstring');
+const config =require('../config/config');
+const nodemailer=require("nodemailer");
+
+
+
+//for Secure Password Function
+const securePassword = async (password) => {
+  try {
+    const passwordHash = await bcrypt.hash(password, 10);
+    return passwordHash;
+  } catch (error) {
+    console.log(error.message);
+  }
+};
+
+
+//for reset password send mail 
+const sentResendPasswordMail = async (name, email, token) => {
+
+   try {
+      const mailTransport = nodemailer.createTransport({
+         host: 'smtp.gmail.com',
+         port: 587,
+         secure: false,
+         requireTLS: true,
+         auth: {
+            user: config.emailuser,
+            pass: config.emailhostpassword
+         }
+      });
+      const mailOptions = {
+         from: config.emailuser,
+         to: email,
+         subject: 'for Rest the passsword',
+         html: '<p>Hi ' +
+            name +
+            ', please click here to <a href="http://localhost:3001/admin/forget-password?token=' +
+            token+
+            '">Rest you password</a> cilck the link</p>',
+      }
+
+
+      console.log("📩 Sending verification mail with ID:");
+
+      mailTransport.sendMail(mailOptions, function (error, info) {
+         if (error) {
+            console.log(error);
+         } else {
+            console.log("Email has be sent :- ", info.response);
+         }
+      })
+   } catch (error) {
+      console.log(error.message);
+   }
+}
+
 
 const loadLogin =async (re,res) =>{
     try {
@@ -11,6 +68,7 @@ const loadLogin =async (re,res) =>{
 }
 const verifyLogin=async (req,res)=>{
     try {
+        
         const email= req.body.email;
         const password =req.body.password;
 
@@ -22,6 +80,7 @@ const verifyLogin=async (req,res)=>{
                 res.render('login',{message:"Email and password is incorrect "});
             } else {
                 req.session.user_id = userData._id;
+               
                res.redirect("/admin/home") ;
             }
 
@@ -38,6 +97,7 @@ const verifyLogin=async (req,res)=>{
 }
 const loadDashboard =async(req,res)=>{
     try {
+        
         res.render('home')
     } catch (error) {
         console.log(error.message);
@@ -51,10 +111,70 @@ const logout =async(req,res)=>{
         console.log(error.message);
     }
 }
+const forgetLoad = async (req,res)=>{
+    try {
+        res.render('forget')
+    } catch (error) {
+        console.log(error.message);
+    }
+}
+const forgetVerify = async (req,res) => {
+  try {
+    const email = req.body.email
+    const userData = await User.findOne({email:email})
+    
+    if(userData){
+      if(userData.is_admin === 0){
+        res.render("forget", {message: 'Your not a admin'})
+      }else{
+        const randomString = randomstring.generate();
+        const updatedData = await User.updateOne({email:email}, {$set : {token:randomString}})
+        sentResendPasswordMail(userData.name, userData.email, randomString)
+        res.render('forget', {message: "Please check your mail to reset your password"})
+      }
+    }else{
+      res.render("forget", {message: 'User not found'})
+    }
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+const forgetPasswordLoad=async(req,res)=>{
+    try {
+      const token=req.query.token; 
+      const tokenData=await User.findOne({token:token});
+      if (tokenData) {
+        res.render('forget-password',{user_id:tokenData._id});
+      } else {
+        res.render('404',{message:"invalid Link"});
+      }
+    } catch (error) {
+        console.log(error.message);
+    }
+}
+const forgetRestPasswordVerify= async(req,res)=>{
+    try {
+        const passsword=req.body.password;
+        const userId=req.body.user_id;
+
+        const securePass=await securePassword(passsword);
+        const updatedData= await User.findByIdAndUpdate({_id:userId},{$set:{password:securePass,token:''}});
+
+        res.redirect('/admin');
+
+
+    } catch (error) {
+         console.log(error.message);
+    }
+}
 
 module.exports = {
     loadLogin,
     verifyLogin,
     loadDashboard,
     logout ,
+    forgetLoad,
+    forgetVerify,
+    forgetPasswordLoad,
+    forgetRestPasswordVerify
 }

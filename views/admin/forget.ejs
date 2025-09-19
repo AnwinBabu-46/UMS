@@ -1,0 +1,22 @@
+<% include ('../layouts/header.ejs') %>
+<h1>Admin Forget Password</h1>
+<%
+if(typeof message !== 'undefined'){
+  %>
+  <p style="color:red;"><%= message %></p>
+  <%
+}
+ %>
+
+<form action="" method="post">
+    <input type="email" name="email" placeholder="Enter email">
+    <br><br>
+    
+    <input type="submit" value="submit">
+</form>
+
+
+
+
+
+<% include("../layouts/footer.ejs") %>
