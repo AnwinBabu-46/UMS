@@ -251,6 +251,52 @@ const addNewUser=async(req,res)=>{
     console.log(error.message);
   }
 }
+//for Edit and Update Users Page Function
+const editUserLoad = async (req,res) => {
+  try {
+    const id = req.query.id
+
+    const admin_Data = await User.findById({_id:id})
+
+    if(admin_Data){
+      res.render("edit", {user:admin_Data})
+    }else{
+      res.redirect('/admin/dasboard')
+    }
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+const updateUsers= async (req,res)=>{
+  try {
+    const id = req.body.id
+    const name = req.body.name
+    const email = req.body.email
+    const mobile = req.body.mobile
+    const verify = req.body.verify
+
+    const updetedUser = await User.findByIdAndUpdate({ _id : id}, {$set: { name: name, email:email, mobile:mobile, is_varified : verify}})
+    
+    if(updetedUser){
+      res.redirect('/admin/dashboard')
+    }else{
+      res.render('edit', {message: "Somthing weent wrong"})
+    }
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+//for delelte the user from the admin controller
+const deleteUser = async (req,res) => {
+  try {
+    const id = req.query.id
+
+    await User.findByIdAndDelete({ _id : id}, { _id : id})
+    res.redirect('/admin/dashboard')
+  } catch (error) {
+    console.log(error.message);
+  }
+}
 
 module.exports = {
     loadLogin,
@@ -264,5 +310,9 @@ module.exports = {
     adminDashboard,
     newUseLoad,
     addNewUser,
-    addNewUserMail
+    addNewUserMail,
+    editUserLoad,
+    updateUsers ,
+    deleteUser
+
 }

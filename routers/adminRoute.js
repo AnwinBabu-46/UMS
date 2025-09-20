@@ -45,7 +45,9 @@ admin_route.post('/forget-password',adminController.forgetRestPasswordVerify);
 admin_route.get('/dashboard',auth.isLogin,adminController.adminDashboard);
 admin_route.get('/new-user',auth.isLogin,adminController.newUseLoad);
 admin_route.post('/new-user',auth.isLogin,upload.single('image'),adminController.addNewUser);
-
+admin_route.get('/edit-user',auth.isLogin, adminController.editUserLoad);
+admin_route.post('/edit-user',adminController.updateUsers)
+admin_route.get('/delete-user', adminController.deleteUser)
 
 module.exports=admin_route;
 
