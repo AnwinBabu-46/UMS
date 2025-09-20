@@ -1,6 +1,7 @@
 const express = require("express");
 const user_route = express();
 const session = require("express-session");
+const nocahe =require ("../middleware/nocache")
 
 const config =require("../config/config")
 
@@ -55,9 +56,10 @@ user_route.get('/login',auth.isLogout ,userController.loginLoad);
 
 user_route.post('/login',userController.verifyLogin);
 
-user_route.get('/home',auth.isLogin ,userController.loadHome);
+user_route.get('/home',nocahe,auth.isLogin ,userController.loadHome);
 
 user_route.get('/logout',userController.logout);
+
 
 user_route.get('/forget',auth.isLogout,userController.forgetLoad);
 
@@ -71,7 +73,7 @@ user_route.get('/verification',userController.verificatonLoad);
 
 user_route.post('/verification',userController.sentVerification);
 
-user_route.get('/edit',auth.isLogin,userController.editLoad);
+user_route.get('/edit',nocahe,auth.isLogin,userController.editLoad);
 
 
 user_route.post('/edit',upload.single('image'),auth.isLogin,userController.updateProfile)

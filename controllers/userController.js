@@ -190,11 +190,15 @@ const loadHome =async(req,res)=>{
 //logout secction deleted 
 const logout= (req, res) => {
   try {
+   
     // Destroy session
     req.session.destroy((err) => {
       if (err) {
         console.log(err);
+        res.clearCookie('connect.sid',{path:'/'});
+         res.redirect('/login');
       }
+       res.clearCookie('connect.sid',{path:'/'});
       res.redirect('/login');
     });
   } catch (error) {
